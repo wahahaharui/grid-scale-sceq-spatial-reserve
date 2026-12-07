@@ -19,7 +19,7 @@ python run_demo.py
 
 The demo solves a single realised weather path over four five-year stages (2030, 2035, 2040 and 2045, ending in 2050). At each stage it uses realised inputs through the current year and the archived certainty-equivalent profiles for the subsequent stages. It commits the current stage's builds and uses them as predetermined capacity in subsequent solves. The operational representation uses 12 monthly representative days per stage. The Benders master receives cuts from the associated operational subproblems and uses a relative bound-gap tolerance of 0.5%.
 
-A successful run writes `demo_output/summary.json`, with one record per stage, new wind, solar and storage MW, project-level new builds, objective bounds, relative gap, iteration and cut counts, and elapsed time. The stage upper bounds describe successive rolling problems with overlapping horizons. Capacity values are new commitments in each stage. Solver versions and hardware may affect the iteration trace, runtime and individual project allocations.
+A successful run writes `demo_output/summary.json`, with one record per stage, new wind, solar and storage MW, project-level new builds, objective bounds, relative gap, iteration and cut counts, and elapsed time. The stage upper bounds describe successive rolling problems with overlapping horizons. Capacity values are new commitments in each stage.
 
 ## Repository layout
 
@@ -27,7 +27,7 @@ A successful run writes `demo_output/summary.json`, with one record per stage, n
 | --- | --- |
 | `run_demo.py` | Four-stage reference entry point |
 | `src/sceq_lib/` | Rolling planning, input adaptation, weather generation and metrics |
-| `src/benders_fixed_v6/` | V7 multicut Benders solver and CSV input reader, under the source package name |
+| `src/benders_fixed_v6/` | Multicut Benders decomposition solver and CSV input reader |
 | `example_data/static/` | Generator, cost, grid connection, time structure and constraint tables |
 | `example_data/path_000/` | Four annual operational input files for one realised weather path |
 | `example_data/ce/` | Archived certainty-equivalent input profiles |
@@ -43,7 +43,7 @@ python -m src.sceq_lib.train_extreme --help
 python -m src.sceq_lib.weather_generation --help
 ```
 
-To generate new paths, supply the two fitted generator checkpoints, the normal-day arrays used to fit the weather scaler and initialise the first day, and the load-prediction model and its preprocessing artifacts. The expected filenames and default asset layout are defined in `src/sceq_lib/config.py`. Use model artifacts from a trusted source. To prepare regional planning inputs from generated paths, align site and project order, apply the regional demand calibration, construct the expected future-stage profiles, and provide the static tables consumed by the solver. The Lvliang runner uses a single demand series in the `inside_lvliang` zone. Regional input adapters can map zonal demand to the same solver table schema.
+To generate new paths, supply the two fitted generator checkpoints, the normal-day arrays used to fit the weather scaler and initialise the first day, and the load-prediction model and its preprocessing artifacts. The expected filenames and default asset layout are defined in `src/sceq_lib/config.py`. To prepare regional planning inputs from generated paths, align site and project order, apply the regional demand calibration, construct the expected future-stage profiles, and provide the static tables consumed by the solver. The Lvliang runner uses a single demand series in the `inside_lvliang` zone. Regional input adapters can map zonal demand to the same solver table schema.
 
 Summarise wind or solar siting through any planning stage using the project-level commitments from completed paths:
 
@@ -55,6 +55,6 @@ The metrics include site build frequency, pairwise Jaccard overlap, pairwise tot
 
 ## Data and licence
 
-The realised inputs derive from Lvliang archive path 000. Each annual NPZ contains `wind_cf` and `solar_cf` (8,760 hourly values by 222 sites) and `load` (8,760 hourly MW). Arrays retain their archived values and precision. Source weather years 2025, 2030, 2035 and 2040 map in order to planning stages 2030, 2035, 2040 and 2045. The demand series include the archived growth-scenario scaling. The three CE arrays contain the corresponding planning inputs at 288 timepoints per stage. The full ensemble, raw meteorological series, training arrays, fitted checkpoints and Gurobi licence are omitted from the example.
+The realised inputs derive from Lvliang archive path 000. Each annual NPZ contains `wind_cf` and `solar_cf` (8,760 hourly values by 222 sites) and `load` (8,760 hourly MW). The demand series include the archived growth-scenario scaling. The three CE arrays contain the corresponding planning inputs at 288 timepoints per stage. The full ensemble, raw meteorological series, training arrays, fitted checkpoints and Gurobi licence are omitted from the example.
 
-The code is provided under the MIT License. Example data retain the rights and terms of their underlying sources. The repository grants no separate licence for third-party data or solver software.
+The code is provided under the MIT License. Example data retain the rights and terms of their underlying sources.
