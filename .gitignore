@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.log
+.venv/
+.pytest_cache/
+.cache/
+demo_output/
+weather_inputs/
+checkpoints/
+*.pth
+*.pt
+*.ckpt
+*.h5
+*.joblib
+REPO_AUDIT_REPORT.md
